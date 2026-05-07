@@ -1,0 +1,2138 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L5 - تصور البيانات - شرح تفاعلي شامل</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #0a0a1a;
+    color: #e0e0e0;
+    line-height: 1.8;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2.2em;
+    background: linear-gradient(135deg, #00d2ff, #7b2ff7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 30px 0;
+    padding: 20px;
+  }
+  h2 {
+    background: linear-gradient(90deg, #1a1a3e, #2d1b69);
+    padding: 15px 25px;
+    border-radius: 12px;
+    margin: 40px 0 20px;
+    font-size: 1.6em;
+    border-right: 5px solid #7b2ff7;
+    color: #00d2ff;
+  }
+  h3 {
+    color: #ff6b9d;
+    margin: 25px 0 10px;
+    font-size: 1.25em;
+    border-bottom: 1px solid #333;
+    padding-bottom: 5px;
+  }
+  .section {
+    background: #111128;
+    border-radius: 16px;
+    padding: 25px;
+    margin: 20px 0;
+    border: 1px solid #222;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .concept {
+    background: #1a1a35;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 15px 0;
+    border-right: 4px solid #00d2ff;
+  }
+  .concept-title {
+    color: #00d2ff;
+    font-weight: bold;
+    font-size: 1.1em;
+    margin-bottom: 8px;
+  }
+  .example-box {
+    background: #0d1b2a;
+    border: 1px solid #1b3a5c;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    text-align: center;
+  }
+  .example-label {
+    color: #ffd700;
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-size: 1.05em;
+  }
+  .chart-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 250px;
+    position: relative;
+  }
+  svg { max-width: 100%; overflow: visible; }
+  .tooltip {
+    position: absolute;
+    background: rgba(0,0,0,0.85);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85em;
+    pointer-events: none;
+    display: none;
+    z-index: 100;
+    border: 1px solid #7b2ff7;
+  }
+  .warn {
+    background: #2a1a1a;
+    border: 1px solid #ff4444;
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin: 10px 0;
+    color: #ff9999;
+  }
+  .good {
+    background: #1a2a1a;
+    border: 1px solid #44ff44;
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin: 10px 0;
+    color: #99ff99;
+  }
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin: 15px 0;
+  }
+  @media (max-width: 700px) {
+    .comparison { grid-template-columns: 1fr; }
+  }
+  .comp-card {
+    background: #1a1a35;
+    border-radius: 10px;
+    padding: 15px;
+    border-top: 3px solid #7b2ff7;
+  }
+  .comp-card.bad { border-top-color: #ff4444; }
+  .comp-card.good-card { border-top-color: #44ff44; }
+  button {
+    background: linear-gradient(135deg, #7b2ff7, #00d2ff);
+    border: none;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    margin: 5px;
+    font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(123,47,247,0.4);
+  }
+  .controls { text-align: center; margin: 10px 0; }
+  canvas { border-radius: 10px; display: block; margin: 0 auto; }
+  .emoji { font-size: 1.3em; }
+  ul { padding-right: 20px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  .highlight { color: #ffd700; font-weight: bold; }
+  .code-inline {
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.9em;
+    color: #ff6b9d;
+  }
+  .nav {
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,26,0.95);
+    backdrop-filter: blur(10px);
+    padding: 10px;
+    border-radius: 0 0 12px 12px;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    border-bottom: 1px solid #333;
+  }
+  .nav a {
+    color: #00d2ff;
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.85em;
+    background: #1a1a35;
+    transition: background 0.2s;
+  }
+  .nav a:hover { background: #2d1b69; }
+  .slider-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  input[type="range"] {
+    width: 200px;
+    accent-color: #7b2ff7;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 5px 10px;
+  }
+  .legend-color {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .mini-card {
+    background: #1a1a35;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #333;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+  th, td {
+    padding: 10px;
+    border: 1px solid #333;
+    text-align: center;
+  }
+  th { background: #1a1a3e; color: #00d2ff; }
+  td { background: #111128; }
+</style>
+</head>
+<body>
+
+<h1>📊 L5: تصور البيانات - شرح تفاعلي شامل</h1>
+
+<nav class="nav">
+  <a href="#sec1">نقاط وخطوط</a>
+  <a href="#sec2">الانتشار</a>
+  <a href="#sec3">الخرائط الحرارية</a>
+  <a href="#sec4">أعمدة وتكرارات</a>
+  <a href="#sec5">خرائط البيانات</a>
+  <a href="#sec6">أنواع إضافية</a>
+</nav>
+
+<!-- ==================== القسم 1: Dot Plots and Line Plots ==================== -->
+<div id="sec1">
+<h2>📍 القسم الأول: مخططات النقاط والخطوط (Dot Plots &amp; Line Plots)</h2>
+
+<!-- Dot Plot -->
+<div class="section">
+<h3>1. مخطط النقاط (Dot Plot)</h3>
+
+<div class="concept">
+  <div class="concept-title">📌 كل ملاحظة هي نقطة موضوعة على محور واحد</div>
+  <p>مخطط النقاط يعرض كل قيمة كنقطة على محور أفقي أو عمودي. هذا يتيح لك رؤية توزيع البيانات الفعلي بدلاً من تلخيصها في أشرطة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">✅ أفضل من الأعمدة لعرض توزيع القيم الفردية</div>
+  <p>الأعمدة (Bar Charts) تخفي البيانات الفردية وتعرض فقط مجاميع أو متوسطات. النقاط تُظهر كل قيمة على حدة مما يكشف الأنماط والقيم الشاذة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🔬 أبحاث Cleveland أثبتت أن النقاط أسهل في القراءة من الأعمدة</div>
+  <p>العالم William Cleveland أجرى تجارب بصرية أثبتت أن العين البشرية تقارن مواضع النقاط على محور مشترك بدقة أكبر من مقارنة أطوال الأعمدة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🌍 مفيد لمقارنة مجموعة عناصر (مثل: ترتيب الدول حسب مقياس)</div>
+  <p>مثال: مقارنة الدول حسب معدل البطالة أو الناتج المحلي للفرد.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🎯 مثال تفاعلي: مقارنة معدل البطالة في دول عربية (مخطط نقاط)</div>
+  <div class="chart-container" style="position:relative;">
+    <div class="tooltip" id="dot-tooltip"></div>
+    <svg id="dotPlot" width="600" height="320" viewBox="0 0 600 320"></svg>
+  </div>
+  <p style="color:#aaa; margin-top:10px;">🖱️ مرر الماوس على النقاط لرؤية القيم</p>
+</div>
+
+<script>
+(function(){
+  const data = [
+    {country:"الإمارات", val:2.5}, {country:"قطر", val:0.3},
+    {country:"السعودية", val:5.6}, {country:"الكويت", val:2.1},
+    {country:"البحرين", val:4.0}, {country:"عمان", val:3.1},
+    {country:"الأردن", val:18.3}, {country:"لبنان", val:11.4},
+    {country:"مصر", val:7.3}, {country:"تونس", val:15.1},
+    {country:"المغرب", val:11.8}, {country:"العراق", val:13.5}
+  ].sort((a,b)=>a.val-b.val);
+
+  const svg = document.getElementById('dotPlot');
+  const w=600, h=320, ml=90, mr=30, mt=20, mb=20;
+  const plotW=w-ml-mr, plotH=h-mt-mb;
+  const maxVal=20;
+  const tooltip = document.getElementById('dot-tooltip');
+
+  // Grid lines
+  for(let v=0;v<=maxVal;v+=5){
+    const x=ml+v/maxVal*plotW;
+    svg.innerHTML+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${mt+plotH}" stroke="#333" stroke-width="1"/>`;
+    svg.innerHTML+=`<text x="${x}" y="${mt+plotH+15}" fill="#888" font-size="11" text-anchor="middle">${v}%</text>`;
+  }
+  // Axis line
+  svg.innerHTML+=`<line x1="${ml}" y1="${mt+plotH}" x2="${ml+plotW}" y2="${mt+plotH}" stroke="#555" stroke-width="1"/>`;
+
+  data.forEach((d,i)=>{
+    const y=mt+i*(plotH/data.length)+plotH/(2*data.length);
+    const x=ml+d.val/maxVal*plotW;
+    // Dashed line from label to dot
+    svg.innerHTML+=`<line x1="${ml}" y1="${y}" x2="${x}" y2="${y}" stroke="#333" stroke-dasharray="3,3" stroke-width="1"/>`;
+    // Label
+    svg.innerHTML+=`<text x="${ml-8}" y="${y+4}" fill="#ccc" font-size="12" text-anchor="end" font-family="Segoe UI,sans-serif">${d.country}</text>`;
+    // Dot
+    const color = d.val>10?'#ff6b6b':d.val>5?'#ffd93d':'#6bcb77';
+    svg.innerHTML+=`<circle cx="${x}" cy="${y}" r="7" fill="${color}" stroke="#fff" stroke-width="1.5" style="cursor:pointer" class="dot-circle" data-country="${d.country}" data-val="${d.val}"/>`;
+  });
+
+  svg.querySelectorAll('.dot-circle').forEach(c=>{
+    c.addEventListener('mouseenter',(e)=>{
+      tooltip.style.display='block';
+      tooltip.innerHTML=`${c.dataset.country}: <b>${c.dataset.val}%</b>`;
+      tooltip.style.left=(e.offsetX+10)+'px';
+      tooltip.style.top=(e.offsetY-30)+'px';
+      c.setAttribute('r','10');
+    });
+    c.addEventListener('mouseleave',()=>{
+      tooltip.style.display='none';
+      c.setAttribute('r','7');
+    });
+  });
+})();
+</script>
+
+<!-- Line Plot -->
+<h3>2. مخطط النقاط المتصل / مخطط خطي (Line Plot)</h3>
+
+<div class="concept">
+  <div class="concept-title">📈 يصل النقاط المتسلسلة ← يبرز الاتجاه عبر الزمن</div>
+  <p>عندما نصل النقاط بخطوط، العين تتبع الاتجاه (trend) بسرعة: هل القيم ترتفع أم تنخفض أم مستقرة؟</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">⏰ مناسب عندما المحور X مستمر ومرتب (زمن، عمر، درجة حرارة)</div>
+  <p>الخط يعني أن هناك استمرارية بين النقاط. لا تستخدمه مع بيانات فئوية غير مرتبة (مثل أنواع الفاكهة).</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📐 Slope Charts: مخطط خطي بنقطتين فقط ← ممتاز لإظهار التغيير</div>
+  <p>مثل مقارنة القيم بين سنتين: 2020 و 2025. الخط المائل يُظهر حجم واتجاه التغيير فوراً.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📈 مثال تفاعلي: مخطط خطي - عدد مستخدمي الإنترنت عبر السنوات</div>
+  <canvas id="lineChart" width="580" height="300"></canvas>
+  <div class="controls" style="margin-top:10px;">
+    <button onclick="toggleSmoothing()">🔄 تبديل: خط حاد / خط ناعم (LOESS)</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('lineChart');
+  const ctx = canvas.getContext('2d');
+  const years=[2010,2012,2014,2016,2018,2020,2022,2024];
+  const users=[2.0,2.5,2.9,3.4,3.9,4.5,5.0,5.4]; // billions
+  let smooth=false;
+  const ml=60,mr=20,mt=30,mb=40;
+  const pw=canvas.width-ml-mr, ph=canvas.height-mt-mb;
+
+  window.toggleSmoothing=function(){
+    smooth=!smooth; draw();
+  };
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#0d1b2a';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Grid
+    ctx.strokeStyle='#222'; ctx.lineWidth=1;
+    for(let i=0;i<=6;i++){
+      const y=mt+i*ph/6;
+      ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke();
+      ctx.fillStyle='#888'; ctx.font='11px sans-serif'; ctx.textAlign='right';
+      ctx.fillText((6-i).toFixed(1)+'B', ml-8, y+4);
+    }
+    // X labels
+    years.forEach((yr,i)=>{
+      const x=ml+i/(years.length-1)*pw;
+      ctx.fillStyle='#888'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(yr, x, mt+ph+25);
+    });
+
+    // Data points coords
+    const pts=users.map((u,i)=>({
+      x:ml+i/(years.length-1)*pw,
+      y:mt+ph-u/6*ph
+    }));
+
+    // Line
+    ctx.strokeStyle='#00d2ff'; ctx.lineWidth=3;
+    ctx.beginPath();
+    if(smooth && pts.length>2){
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for(let i=0;i<pts.length-1;i++){
+        const cp1x=(pts[i].x+pts[Math.min(i+1,pts.length-1)].x)/2;
+        const cp1y=pts[i].y;
+        const cp2x=(pts[i].x+pts[Math.min(i+1,pts.length-1)].x)/2;
+        const cp2y=pts[Math.min(i+1,pts.length-1)].y;
+        ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,pts[Math.min(i+1,pts.length-1)].x,pts[Math.min(i+1,pts.length-1)].y);
+      }
+    } else {
+      pts.forEach((p,i)=>{i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);});
+    }
+    ctx.stroke();
+
+    // Fill area
+    ctx.globalAlpha=0.15;
+    ctx.fillStyle='#00d2ff';
+    ctx.lineTo(pts[pts.length-1].x, mt+ph);
+    ctx.lineTo(pts[0].x, mt+ph);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha=1;
+
+    // Dots
+    pts.forEach((p,i)=>{
+      ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2);
+      ctx.fillStyle='#00d2ff'; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(users[i].toFixed(1)+'B', p.x, p.y-12);
+    });
+
+    // Title
+    ctx.fillStyle='#ffd700'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(smooth?'خط ناعم (Smoothed - LOESS style)':'خط حاد (Sharp Line)', canvas.width/2, 18);
+  }
+  draw();
+})();
+</script>
+
+<div class="concept">
+  <div class="concept-title">🔮 تنعيم الخط: LOESS/Local Regression</div>
+  <p><span class="highlight">LOESS</span> (LOcally Estimated Scatterplot Smoothing) يضيف خط اتجاه ناعم عبر نقاط صاخبة (noisy). بدلاً من خط مستقيم واحد، يحسب انحدار محلي لكل نقطة، مما ينتج منحنى سلس يتبع البيانات.</p>
+  <p>مفيد عندما تكون البيانات صاخبة (مثل بيانات يومية) وتريد رؤية الاتجاه العام.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📊 دوال الخطوة (Step Functions)</div>
+  <p>مناسبة للبيانات المنفصلة أو المرتبطة بأحداث. مثال: عدد الموظفين في شركة - القيمة تبقى ثابتة ثم تتغير فجأة عند التوظيف أو الفصل.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📊 مثال: دالة خطوة - تغير سعر المنتج عبر الزمن</div>
+  <canvas id="stepChart" width="500" height="200"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('stepChart'), ctx=c.getContext('2d');
+  ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,500,200);
+  const data=[{m:'يناير',p:50},{m:'مارس',p:55},{m:'يونيو',p:55},{m:'يوليو',p:70},{m:'أكتوبر',p:65},{m:'ديسمبر',p:80}];
+  const ml=50,mt=20,pw=420,ph=150;
+  // Axis
+  ctx.strokeStyle='#444'; ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+ph); ctx.lineTo(ml+pw,mt+ph); ctx.stroke();
+  // Step line
+  ctx.strokeStyle='#ff6b9d'; ctx.lineWidth=3; ctx.beginPath();
+  data.forEach((d,i)=>{
+    const x=ml+i/(data.length-1)*pw;
+    const y=mt+ph-(d.p-40)/50*ph;
+    if(i===0) ctx.moveTo(x,y);
+    else { const px=ml+(i-1)/(data.length-1)*pw; ctx.lineTo(x, ctx.getLineDash); ctx.lineTo(x,y);}
+    // Actually step: horizontal then vertical
+  });
+  ctx.stroke();
+  // Redo properly
+  ctx.clearRect(0,0,500,200);
+  ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,500,200);
+  ctx.strokeStyle='#444'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+ph); ctx.lineTo(ml+pw,mt+ph); ctx.stroke();
+  // Grid
+  for(let v=50;v<=80;v+=10){
+    const y=mt+ph-(v-40)/50*ph;
+    ctx.strokeStyle='#222'; ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke();
+    ctx.fillStyle='#888'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(v+'$',ml-5,y+3);
+  }
+  ctx.strokeStyle='#ff6b9d'; ctx.lineWidth=3; ctx.beginPath();
+  data.forEach((d,i)=>{
+    const x=ml+i/(data.length-1)*pw;
+    const y=mt+ph-(d.p-40)/50*ph;
+    if(i===0){ctx.moveTo(x,y);}
+    else{
+      const prevY=mt+ph-(data[i-1].p-40)/50*ph;
+      ctx.lineTo(x,prevY); // horizontal
+      ctx.lineTo(x,y); // vertical
+    }
+    ctx.fillStyle='#888'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(d.m, x, mt+ph+15);
+  });
+  ctx.stroke();
+  // Dots
+  data.forEach((d,i)=>{
+    const x=ml+i/(data.length-1)*pw;
+    const y=mt+ph-(d.p-40)/50*ph;
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle='#ff6b9d'; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+  });
+})();
+</script>
+
+<div class="warn">
+  <strong>⚠️ تحذير: لا تصل فئات غير مرتبة بخطوط!</strong><br>
+  مثال خاطئ: رسم خط يصل بين "تفاح → برتقال → موز" ← هذا يوحي بأن هناك اتجاه (trend) بينهم، بينما هي مجرد فئات منفصلة لا ترتيب بينها.
+</div>
+
+<div class="comparison">
+  <div class="comp-card bad">
+    <p style="text-align:center;color:#ff4444;">❌ خاطئ</p>
+    <svg width="200" height="120" viewBox="0 0 200 120">
+      <line x1="30" y1="100" x2="200" y2="100" stroke="#444"></line>
+      <text x="50" y="115" fill="#888" font-size="10" text-anchor="middle">تفاح</text>
+      <text x="110" y="115" fill="#888" font-size="10" text-anchor="middle">برتقال</text>
+      <text x="170" y="115" fill="#888" font-size="10" text-anchor="middle">موز</text>
+      <polyline points="50,30 110,60 170,20" fill="none" stroke="#ff4444" stroke-width="2"></polyline>
+      <circle cx="50" cy="30" r="4" fill="#ff4444"></circle>
+      <circle cx="110" cy="60" r="4" fill="#ff4444"></circle>
+      <circle cx="170" cy="20" r="4" fill="#ff4444"></circle>
+    </svg>
+    <p style="font-size:0.85em;">خط يصل فئات غير مرتبة ← يوحي باتجاه وهمي</p>
+  </div>
+  <div class="comp-card good-card">
+    <p style="text-align:center;color:#44ff44;">✅ صحيح</p>
+    <svg width="200" height="120" viewBox="0 0 200 120">
+      <line x1="30" y1="100" x2="200" y2="100" stroke="#444"></line>
+      <text x="50" y="115" fill="#888" font-size="10" text-anchor="middle">تفاح</text>
+      <text x="110" y="115" fill="#888" font-size="10" text-anchor="middle">برتقال</text>
+      <text x="170" y="115" fill="#888" font-size="10" text-anchor="middle">موز</text>
+      <rect x="35" y="30" width="30" height="70" fill="#44ff44" rx="3" opacity="0.7"></rect>
+      <rect x="95" y="60" width="30" height="40" fill="#44ff44" rx="3" opacity="0.7"></rect>
+      <rect x="155" y="20" width="30" height="80" fill="#44ff44" rx="3" opacity="0.7"></rect>
+    </svg>
+    <p style="font-size:0.85em;">أعمدة منفصلة ← كل فئة مستقلة</p>
+  </div>
+</div>
+
+<!-- Slope Chart -->
+<h3>3. مخطط الميل (Slope Chart)</h3>
+<div class="example-box">
+  <div class="example-label">📐 مثال: مقارنة الإنفاق على التعليم بين 2015 و 2024 (% من GDP)</div>
+  <svg id="slopeChart" width="450" height="280" viewBox="0 0 450 280"></svg>
+</div>
+
+<script>
+(function(){
+  const svg=document.getElementById('slopeChart');
+  const data=[
+    {name:'السعودية', v1:5.1, v2:7.0, color:'#00d2ff'},
+    {name:'مصر', v1:3.8, v2:4.2, color:'#ff6b9d'},
+    {name:'الإمارات', v1:3.5, v2:3.8, color:'#6bcb77'},
+    {name:'الأردن', v1:3.6, v2:3.2, color:'#ffd93d'},
+  ];
+  const ml=100,mr=100,mt=40,mb=20,h=280,w=450;
+  const ph=h-mt-mb;
+  const minV=2,maxV=8;
+  const x1=ml, x2=w-mr;
+
+  svg.innerHTML+=`<text x="${x1}" y="25" fill="#888" font-size="13" text-anchor="middle" font-weight="bold">2015</text>`;
+  svg.innerHTML+=`<text x="${x2}" y="25" fill="#888" font-size="13" text-anchor="middle" font-weight="bold">2024</text>`;
+  svg.innerHTML+=`<line x1="${x1}" y1="${mt}" x2="${x1}" y2="${mt+ph}" stroke="#444"/>`;
+  svg.innerHTML+=`<line x1="${x2}" y1="${mt}" x2="${x2}" y2="${mt+ph}" stroke="#444"/>`;
+
+  data.forEach(d=>{
+    const y1=mt+ph-(d.v1-minV)/(maxV-minV)*ph;
+    const y2=mt+ph-(d.v2-minV)/(maxV-minV)*ph;
+    svg.innerHTML+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${d.color}" stroke-width="2.5" opacity="0.8"/>`;
+    svg.innerHTML+=`<circle cx="${x1}" cy="${y1}" r="5" fill="${d.color}"/>`;
+    svg.innerHTML+=`<circle cx="${x2}" cy="${y2}" r="5" fill="${d.color}"/>`;
+    svg.innerHTML+=`<text x="${x1-8}" y="${y1+4}" fill="${d.color}" font-size="11" text-anchor="end">${d.name} ${d.v1}%</text>`;
+    svg.innerHTML+=`<text x="${x2+8}" y="${y2+4}" fill="${d.color}" font-size="11" text-anchor="start">${d.v2}% ${d.name}</text>`;
+  });
+})();
+</script>
+</div>
+</div>
+
+<!-- ==================== القسم 2: Scatter Plots ==================== -->
+<div id="sec2">
+<h2>🔵 القسم الثاني: مخططات الانتشار (Scatter Plots)</h2>
+
+<div class="section">
+
+<div class="concept">
+  <div class="concept-title">📊 تصور ثنائي المتغير: X يمثل متغير، Y يمثل آخر، كل نقطة = ملاحظة واحدة</div>
+  <p>مخطط الانتشار هو أحد أقوى أدوات التحليل البصري. يعرض العلاقة بين متغيرين رقميين. كل نقطة تمثل صف واحد في البيانات.</p>
+</div>
+
+<h3>الاستخدامات الأساسية:</h3>
+
+<div class="concept">
+  <div class="concept-title">🔗 كشف الارتباط (Correlation)</div>
+  <ul>
+    <li><span class="highlight">إيجابي:</span> كلما زاد X زاد Y (النقاط ترتفع من اليسار لليمين)</li>
+    <li><span class="highlight">سلبي:</span> كلما زاد X نقص Y (النقاط تنخفض)</li>
+    <li><span class="highlight">لا ارتباط:</span> لا نمط واضح (النقاط متناثرة عشوائياً)</li>
+    <li><span class="highlight">غير خطي:</span> العلاقة منحنية (مثل U أو أسية)</li>
+  </ul>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🎯 مثال تفاعلي: أنواع الارتباط - اضغط لتبديل النمط</div>
+  <div class="controls">
+    <button onclick="setCorrelation('positive')">إيجابي ↗</button>
+    <button onclick="setCorrelation('negative')">سلبي ↘</button>
+    <button onclick="setCorrelation('none')">لا ارتباط ⊘</button>
+    <button onclick="setCorrelation('nonlinear')">غير خطي 〰</button>
+  </div>
+  <canvas id="scatterCorr" width="500" height="350"></canvas>
+</div>
+
+<script>
+(function(){
+  const canvas=document.getElementById('scatterCorr'), ctx=canvas.getContext('2d');
+  let currentType='positive';
+
+  function genData(type){
+    const pts=[];
+    for(let i=0;i<80;i++){
+      let x,y;
+      if(type==='positive'){
+        x=Math.random()*80+10;
+        y=x*0.8+Math.random()*20-10+10;
+      } else if(type==='negative'){
+        x=Math.random()*80+10;
+        y=100-x*0.8+Math.random()*20-10;
+      } else if(type==='none'){
+        x=Math.random()*80+10;
+        y=Math.random()*80+10;
+      } else {
+        x=Math.random()*80+10;
+        y=Math.pow((x-50)/10,2)*3+Math.random()*15+10;
+      }
+      pts.push({x:Math.max(5,Math.min(95,x)), y:Math.max(5,Math.min(95,y))});
+    }
+    return pts;
+  }
+
+  const labels={positive:'ارتباط إيجابي (r ≈ +0.85)', negative:'ارتباط سلبي (r ≈ -0.85)', none:'لا ارتباط (r ≈ 0)', nonlinear:'علاقة غير خطية (منحنية)'};
+
+  function draw(){
+    ctx.clearRect(0,0,500,350);
+    ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,500,350);
+    const ml=50,mt=40,pw=420,ph=270;
+    // Grid
+    ctx.strokeStyle='#1a2a3a'; ctx.lineWidth=1;
+    for(let i=0;i<=5;i++){
+      ctx.beginPath(); ctx.moveTo(ml,mt+i*ph/5); ctx.lineTo(ml+pw,mt+i*ph/5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ml+i*pw/5,mt); ctx.lineTo(ml+i*pw/5,mt+ph); ctx.stroke();
+    }
+    // Axes
+    ctx.strokeStyle='#555'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+ph); ctx.lineTo(ml+pw,mt+ph); ctx.stroke();
+    ctx.fillStyle='#888'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('المتغير X', ml+pw/2, mt+ph+25);
+    ctx.save(); ctx.translate(15, mt+ph/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText('المتغير Y', 0, 0); ctx.restore();
+
+    // Data
+    const pts=genData(currentType);
+    pts.forEach(p=>{
+      const x=ml+p.x/100*pw, y=mt+ph-p.y/100*ph;
+      ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,210,255,0.6)'; ctx.fill();
+      ctx.strokeStyle='rgba(0,210,255,0.9)'; ctx.lineWidth=1; ctx.stroke();
+    });
+
+    // Label
+    ctx.fillStyle='#ffd700'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(labels[currentType], 250, 25);
+  }
+
+  window.setCorrelation=function(t){ currentType=t; draw(); };
+  draw();
+})();
+</script>
+
+<div class="concept">
+  <div class="concept-title">🔍 كشف القيم الشاذة (Outliers) والنقاط المؤثرة (Influential Points)</div>
+  <p>النقاط البعيدة جداً عن بقية البيانات تظهر بوضوح في مخطط الانتشار. هذه القيم قد تكون أخطاء أو حالات مهمة تستحق التحقيق.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🎯 كشف المجموعات الفرعية (Clusters)</div>
+  <p>أحياناً تُظهر النقاط مجموعات منفصلة، مما يشير لوجود فئات فرعية في البيانات لم تكن واضحة.</p>
+</div>
+
+<h3>مشكلة التراكم (Overplotting)</h3>
+
+<div class="concept">
+  <div class="concept-title">⚠️ عندما تتراكم نقاط كثيرة، يصبح المخطط بقعة صلبة</div>
+  <p>الحلول:</p>
+  <ul>
+    <li><span class="highlight">الشفافية (Alpha):</span> جعل النقاط شبه شفافة، المناطق الكثيفة تظهر أغمق</li>
+    <li><span class="highlight">الإزاحة العشوائية (Jitter):</span> إضافة ضوضاء عشوائية صغيرة لفصل النقاط المتراكبة</li>
+    <li><span class="highlight">مخطط الخلايا السداسية (Hexbin):</span> تقسيم المساحة لخلايا وتلوينها حسب الكثافة</li>
+    <li><span class="highlight">مخطط الكثافة ثنائي الأبعاد (2D Density):</span> خطوط كنتور تُظهر مناطق التكثف</li>
+    <li><span class="highlight">أخذ عينة (Sampling):</span> رسم عينة عشوائية فقط من البيانات</li>
+  </ul>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🔬 مثال تفاعلي: مشكلة التراكم وحلولها</div>
+  <div class="controls">
+    <button onclick="drawOverplot('solid')">❌ بدون شفافية (المشكلة)</button>
+    <button onclick="drawOverplot('alpha')">✅ مع شفافية</button>
+    <button onclick="drawOverplot('jitter')">✅ مع إزاحة عشوائية</button>
+  </div>
+  <canvas id="overplotCanvas" width="500" height="300"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('overplotCanvas'), ctx=c.getContext('2d');
+  // Generate clustered data
+  const pts=[];
+  for(let i=0;i<500;i++){
+    const cx=150+Math.random()*200, cy=50+Math.random()*200;
+    pts.push({x:cx+Math.random()*60-30, y:cy+Math.random()*60-30});
+  }
+
+  window.drawOverplot=function(mode){
+    ctx.clearRect(0,0,500,300);
+    ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,500,300);
+    const labels={solid:'بدون شفافية - كل شيء متراكم ❌', alpha:'مع شفافية - الكثافة واضحة ✅', jitter:'مع إزاحة عشوائية ✅'};
+    ctx.fillStyle='#ffd700'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(labels[mode], 250, 20);
+
+    pts.forEach(p=>{
+      let x=p.x, y=p.y;
+      if(mode==='jitter'){ x+=Math.random()*16-8; y+=Math.random()*16-8; }
+      ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2);
+      if(mode==='solid'){
+        ctx.fillStyle='#00d2ff'; ctx.fill();
+      } else {
+        ctx.fillStyle='rgba(0,210,255,0.15)'; ctx.fill();
+        ctx.strokeStyle='rgba(0,210,255,0.3)'; ctx.lineWidth=0.5; ctx.stroke();
+      }
+    });
+  };
+  window.drawOverplot('solid');
+})();
+</script>
+
+<h3>إضافة بُعد ثالث</h3>
+
+<div class="concept">
+  <div class="concept-title">🫧 مخطط الفقاعات (Bubble Chart): حجم النقطة = متغير ثالث</div>
+  <p>مثال شهير: مخطط Gapminder حيث X = الدخل، Y = متوسط العمر، حجم الفقاعة = عدد السكان، اللون = القارة.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🫧 مخطط فقاعات: الدخل vs متوسط العمر (الحجم = السكان)</div>
+  <div class="chart-container" style="position:relative;">
+    <div class="tooltip" id="bubble-tooltip"></div>
+    <svg id="bubbleChart" width="550" height="350" viewBox="0 0 550 350"></svg>
+  </div>
+</div>
+
+<script>
+(function(){
+  const svg=document.getElementById('bubbleChart');
+  const tooltip=document.getElementById('bubble-tooltip');
+  const data=[
+    {name:'مصر',gdp:12,life:72,pop:104,color:'#ff6b6b'},
+    {name:'السعودية',gdp:48,life:76,pop:35,color:'#6bcb77'},
+    {name:'الإمارات',gdp:70,life:78,pop:10,color:'#00d2ff'},
+    {name:'العراق',gdp:10,life:70,pop:42,color:'#ffd93d'},
+    {name:'المغرب',gdp:8,life:74,pop:37,color:'#ff6b9d'},
+    {name:'الأردن',gdp:9,life:75,pop:11,color:'#c084fc'},
+    {name:'قطر',gdp:85,life:80,pop:3,color:'#22d3ee'},
+    {name:'تونس',gdp:11,life:76,pop:12,color:'#fb923c'},
+  ];
+  const ml=60,mr=30,mt=30,mb=40,w=550,h=350;
+  const pw=w-ml-mr, ph=h-mt-mb;
+  const maxGDP=100, maxLife=85, minLife=65;
+
+  // Grid
+  for(let v=0;v<=maxGDP;v+=20){
+    const x=ml+v/maxGDP*pw;
+    svg.innerHTML+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${mt+ph}" stroke="#222"/>`;
+    svg.innerHTML+=`<text x="${x}" y="${mt+ph+18}" fill="#888" font-size="10" text-anchor="middle">${v}K$</text>`;
+  }
+  for(let v=minLife;v<=maxLife;v+=5){
+    const y=mt+ph-(v-minLife)/(maxLife-minLife)*ph;
+    svg.innerHTML+=`<line x1="${ml}" y1="${y}" x2="${ml+pw}" y2="${y}" stroke="#222"/>`;
+    svg.innerHTML+=`<text x="${ml-5}" y="${y+3}" fill="#888" font-size="10" text-anchor="end">${v}</text>`;
+  }
+
+  // Axes labels
+  svg.innerHTML+=`<text x="${ml+pw/2}" y="${h-2}" fill="#aaa" font-size="12" text-anchor="middle">الناتج المحلي للفرد (ألف $)</text>`;
+  svg.innerHTML+=`<text x="12" y="${mt+ph/2}" fill="#aaa" font-size="12" text-anchor="middle" transform="rotate(-90,12,${mt+ph/2})">متوسط العمر</text>`;
+
+  // Bubbles
+  data.forEach(d=>{
+    const x=ml+d.gdp/maxGDP*pw;
+    const y=mt+ph-(d.life-minLife)/(maxLife-minLife)*ph;
+    const r=Math.sqrt(d.pop)*3;
+    svg.innerHTML+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${d.color}" opacity="0.6" stroke="${d.color}" stroke-width="1.5" class="bubble-c" data-name="${d.name}" data-gdp="${d.gdp}" data-life="${d.life}" data-pop="${d.pop}" style="cursor:pointer"/>`;
+    if(r>12) svg.innerHTML+=`<text x="${x}" y="${y+4}" fill="#fff" font-size="9" text-anchor="middle" pointer-events="none">${d.name}</text>`;
+  });
+
+  svg.querySelectorAll('.bubble-c').forEach(c=>{
+    c.addEventListener('mouseenter',(e)=>{
+      tooltip.style.display='block';
+      tooltip.innerHTML=`<b>${c.dataset.name}</b><br>الدخل: ${c.dataset.gdp}K$<br>العمر: ${c.dataset.life}<br>السكان: ${c.dataset.pop}M`;
+      const rect=svg.getBoundingClientRect();
+      tooltip.style.left='50%'; tooltip.style.top='10px';
+      c.setAttribute('opacity','0.9');
+      c.setAttribute('stroke-width','3');
+    });
+    c.addEventListener('mouseleave',()=>{
+      tooltip.style.display='none';
+      c.setAttribute('opacity','0.6');
+      c.setAttribute('stroke-width','1.5');
+    });
+  });
+})();
+</script>
+
+<div class="concept">
+  <div class="concept-title">📏 خط الانحدار (Regression Line)</div>
+  <p>إضافة خط مستقيم فوق مخطط الانتشار يُظهر العلاقة الخطية بنظرة واحدة. يساعد على رؤية الاتجاه العام وتحديد النقاط التي تنحرف عنه.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📊 مقياس لوغاريتمي-لوغاريتمي (Log-Log Scale)</div>
+  <p>العلاقات الأسية (power-law) تظهر كخطوط مستقيمة على مقياس log-log. مثال: علاقة مساحة المدينة بعدد سكانها - خط مستقيم على مقياس log يؤكد وجود قانون القوة.</p>
+</div>
+
+</div>
+</div>
+
+<!-- ==================== القسم 3: Heatmaps ==================== -->
+<div id="sec3">
+<h2>🗺️ القسم الثالث: الخرائط الحرارية (Heatmaps)</h2>
+
+<div class="section">
+
+<div class="concept">
+  <div class="concept-title">🎨 ترميز مصفوفة من القيم باستخدام شدة اللون</div>
+  <p>الخريطة الحرارية تعرض بيانات مصفوفية (صفوف × أعمدة) حيث لون كل خلية يعكس قيمتها. الألوان الداكنة = قيم منخفضة، الألوان الفاتحة = قيم عالية (أو العكس).</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📋 مثالية لـ: مصفوفات الارتباط، مصفوفات الخلط، بيانات التقويم</div>
+  <ul>
+    <li><span class="highlight">مصفوفة ارتباط:</span> تُظهر قوة العلاقة بين كل زوج من المتغيرات</li>
+    <li><span class="highlight">مصفوفة خلط (Confusion Matrix):</span> أداء نموذج التصنيف</li>
+    <li><span class="highlight">بيانات التقويم:</span> مثل مخطط مساهمات GitHub</li>
+    <li><span class="highlight">شبكات جغرافية:</span> درجات الحرارة على خريطة</li>
+  </ul>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🔥 مثال تفاعلي: مصفوفة ارتباط بين متغيرات</div>
+  <div class="chart-container" style="position:relative;">
+    <div class="tooltip" id="heat-tooltip"></div>
+    <svg id="heatmap1" width="420" height="420" viewBox="0 0 420 420"></svg>
+  </div>
+</div>
+
+<script>
+(function(){
+  const svg=document.getElementById('heatmap1');
+  const tooltip=document.getElementById('heat-tooltip');
+  const vars=['الطول','الوزن','العمر','الدخل','التعليم'];
+  const corr=[
+    [1.00, 0.75, 0.10,-0.05, 0.15],
+    [0.75, 1.00, 0.20, 0.10, 0.05],
+    [0.10, 0.20, 1.00, 0.60, 0.40],
+    [-0.05,0.10, 0.60, 1.00, 0.70],
+    [0.15, 0.05, 0.40, 0.70, 1.00]
+  ];
+  const n=vars.length, ml=80, mt=80, cs=60; // cell size
+
+  function getColor(v){
+    if(v>0){ return `rgba(0,210,255,${Math.abs(v)})`; }
+    else { return `rgba(255,107,107,${Math.abs(v)})`; }
+  }
+
+  // Labels
+  vars.forEach((v,i)=>{
+    svg.innerHTML+=`<text x="${ml+i*cs+cs/2}" y="${mt-10}" fill="#ccc" font-size="11" text-anchor="middle" font-family="Segoe UI,sans-serif">${v}</text>`;
+    svg.innerHTML+=`<text x="${ml-10}" y="${mt+i*cs+cs/2+4}" fill="#ccc" font-size="11" text-anchor="end" font-family="Segoe UI,sans-serif">${v}</text>`;
+  });
+
+  // Cells
+  for(let i=0;i<n;i++){
+    for(let j=0;j<n;j++){
+      const x=ml+j*cs, y=mt+i*cs;
+      const v=corr[i][j];
+      svg.innerHTML+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${getColor(v)}" stroke="#1a1a35" stroke-width="2" rx="4" class="heat-cell" data-r="${vars[i]}" data-c="${vars[j]}" data-v="${v.toFixed(2)}" style="cursor:pointer"/>`;
+      svg.innerHTML+=`<text x="${x+cs/2}" y="${y+cs/2+4}" fill="#fff" font-size="11" text-anchor="middle" pointer-events="none" font-weight="bold">${v.toFixed(2)}</text>`;
+    }
+  }
+
+  // Legend
+  svg.innerHTML+=`<text x="${ml+n*cs+15}" y="${mt}" fill="#00d2ff" font-size="10">+1.0</text>`;
+  svg.innerHTML+=`<text x="${ml+n*cs+15}" y="${mt+n*cs}" fill="#ff6b6b" font-size="10">-1.0</text>`;
+  for(let i=0;i<=10;i++){
+    const v=(10-i)/10*2-1;
+    const y=mt+i*(n*cs)/10;
+    svg.innerHTML+=`<rect x="${ml+n*cs+5}" y="${y}" width="8" height="${n*cs/10}" fill="${getColor(v)}"/>`;
+  }
+
+  svg.querySelectorAll('.heat-cell').forEach(c=>{
+    c.addEventListener('mouseenter',(e)=>{
+      tooltip.style.display='block';
+      tooltip.innerHTML=`${c.dataset.r} × ${c.dataset.c}<br><b>r = ${c.dataset.v}</b>`;
+      tooltip.style.left='50%'; tooltip.style.top='10px';
+      c.setAttribute('stroke','#ffd700'); c.setAttribute('stroke-width','3');
+    });
+    c.addEventListener('mouseleave',()=>{
+      tooltip.style.display='none';
+      c.setAttribute('stroke','#1a1a35'); c.setAttribute('stroke-width','2');
+    });
+  });
+})();
+</script>
+
+<div class="concept">
+  <div class="concept-title">🏗️ البناء:</div>
+  <ul>
+    <li>الصفوف والأعمدة = متغيران فئويان</li>
+    <li>لون الخلية = حجم القيمة عند ذلك التقاطع</li>
+    <li>مقياس الألوان يجب اختياره بعناية: <span class="highlight">تسلسلي</span> (sequential: من فاتح لغامق) أو <span class="highlight">متباعد</span> (diverging: لونان مختلفان للقيم الإيجابية والسلبية)</li>
+  </ul>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🔀 التجميع الهرمي (Hierarchical Clustering)</div>
+  <p>إعادة ترتيب الصفوف والأعمدة بحيث تكون الأنماط المتشابهة متجاورة ← يجعل البنية أكثر وضوحاً. كأنك تُرتب الكتب على الرف حسب الموضوع بدلاً من الترتيب الأبجدي.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📅 مثال: خريطة حرارية تقويمية (على طريقة GitHub)</div>
+  <canvas id="calendarHeat" width="560" height="160"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('calendarHeat'), ctx=c.getContext('2d');
+  ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,560,160);
+  const days=['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'];
+  const ml=40,mt=30,cs=10,gap=2;
+
+  days.forEach((d,i)=>{
+    ctx.fillStyle='#888'; ctx.font='9px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(d, ml-5, mt+i*(cs+gap)+cs-1);
+  });
+
+  ctx.fillStyle='#ffd700'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('نشاط يومي خلال سنة (مثل GitHub Contributions)', 280, 15);
+
+  for(let w=0;w<52;w++){
+    for(let d=0;d<7;d++){
+      const x=ml+w*(cs+gap), y=mt+d*(cs+gap);
+      const val=Math.random();
+      let color;
+      if(val<0.3) color='#161b22';
+      else if(val<0.5) color='#0e4429';
+      else if(val<0.7) color='#006d32';
+      else if(val<0.85) color='#26a641';
+      else color='#39d353';
+      ctx.fillStyle=color;
+      ctx.fillRect(x,y,cs,cs);
+    }
+  }
+
+  // Legend
+  const lx=380, ly=145;
+  ctx.fillStyle='#888'; ctx.font='9px sans-serif'; ctx.textAlign='right';
+  ctx.fillText('أقل', lx-3, ly+8);
+  ['#161b22','#0e4429','#006d32','#26a641','#39d353'].forEach((c2,i)=>{
+    ctx.fillStyle=c2; ctx.fillRect(lx+i*14, ly, 12, 12);
+  });
+  ctx.fillStyle='#888'; ctx.textAlign='left';
+  ctx.fillText('أكثر', lx+5*14+3, ly+8);
+})();
+</script>
+
+<div class="warn">
+  <strong>⚠️ مشاكل الخرائط الحرارية:</strong><br>
+  • صعب قراءة القيم الدقيقة ← الحل: أضف أرقام/تعليقات داخل الخلايا<br>
+  • مقياس الألوان يجب أن يتضمن مفتاح (legend) واضح مع نطاق القيم
+</div>
+
+</div>
+</div>
+
+<!-- ==================== القسم 4: Bar Charts and Histograms ==================== -->
+<div id="sec4">
+<h2>📊 القسم الرابع: الأعمدة والتكرارات (Bar Charts &amp; Histograms)</h2>
+
+<div class="section">
+
+<div class="comparison">
+<div class="comp-card">
+  <h3 style="color:#00d2ff; border:none;">📊 مخطط الأعمدة (Bar Chart)</h3>
+  <p>لعرض <span class="highlight">بيانات فئوية منفصلة</span></p>
+  <p>مثال: مبيعات كل قسم، عدد طلاب كل كلية</p>
+</div>
+<div class="comp-card">
+  <h3 style="color:#ff6b9d; border:none;">📈 المدرج التكراري (Histogram)</h3>
+  <p>لعرض <span class="highlight">توزيع تكراري لمتغير مستمر</span></p>
+  <p>مثال: توزيع أعمار السكان، توزيع الرواتب</p>
+</div>
+</div>
+
+<!-- Bar Chart Rules -->
+<h3>قواعد مخطط الأعمدة:</h3>
+
+<div class="concept">
+  <div class="concept-title">📏 يجب أن يبدأ من الصفر (bar length = value)</div>
+  <p>إذا قطعت المحور Y ولم تبدأ من الصفر، ستبالغ في الفروق البصرية. عمود بقيمة 95 وآخر بقيمة 100 سيبدوان مختلفين جداً إذا بدأت من 90.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">⚠️ مقارنة: بداية من الصفر vs بداية مقطوعة</div>
+  <div class="comparison">
+    <div>
+      <p style="text-align:center; color:#44ff44;">✅ يبدأ من الصفر</p>
+      <canvas id="barZero" width="240" height="200"></canvas>
+    </div>
+    <div>
+      <p style="text-align:center; color:#ff4444;">❌ محور مقطوع</p>
+      <canvas id="barCut" width="240" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const vals=[{n:'أ',v:95},{n:'ب',v:100},{n:'ج',v:92},{n:'د',v:98}];
+
+  function drawBar(canvasId, minY, maxY){
+    const c=document.getElementById(canvasId), ctx=c.getContext('2d');
+    ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,240,200);
+    const ml=35,mt=10,pw=180,ph=160;
+    const bw=30, gap=15;
+    // Axis
+    ctx.strokeStyle='#555'; ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+ph); ctx.lineTo(ml+pw,mt+ph); ctx.stroke();
+    // Y labels
+    for(let v=minY;v<=maxY;v+=(maxY-minY)/4){
+      const y=mt+ph-(v-minY)/(maxY-minY)*ph;
+      ctx.fillStyle='#888'; ctx.font='9px sans-serif'; ctx.textAlign='right';
+      ctx.fillText(Math.round(v), ml-5, y+3);
+      ctx.strokeStyle='#222'; ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke();
+    }
+    vals.forEach((d,i)=>{
+      const x=ml+20+i*(bw+gap);
+      const barH=(d.v-minY)/(maxY-minY)*ph;
+      const y=mt+ph-barH;
+      ctx.fillStyle='#7b2ff7'; ctx.fillRect(x,y,bw,barH);
+      ctx.fillStyle='#ccc'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(d.n, x+bw/2, mt+ph+14);
+      ctx.fillText(d.v, x+bw/2, y-4);
+    });
+  }
+  drawBar('barZero', 0, 110);
+  drawBar('barCut', 88, 102);
+})();
+</script>
+
+<div class="concept">
+  <div class="concept-title">📊 الترتيب حسب القيمة يساعد المقارنة</div>
+  <p>رتب الأعمدة من الأكبر للأصغر (أو العكس) بدلاً من الترتيب الأبجدي. هذا يجعل المقارنة أسهل ويُبرز الفروق.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">↔️ الأعمدة الأفقية أفضل للعناوين الطويلة</div>
+  <p>إذا كانت أسماء الفئات طويلة (مثل أسماء دول أو منتجات)، الأعمدة الأفقية تتيح قراءة العناوين بسهولة.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📊 مثال تفاعلي: مخطط أعمدة أفقي مرتب</div>
+  <div class="chart-container" style="position:relative;">
+    <div class="tooltip" id="hbar-tooltip"></div>
+    <svg id="hbarChart" width="550" height="300" viewBox="0 0 550 300"></svg>
+  </div>
+  <div class="controls">
+    <button onclick="sortHBar('desc')">ترتيب تنازلي ↓</button>
+    <button onclick="sortHBar('asc')">ترتيب تصاعدي ↑</button>
+    <button onclick="sortHBar('alpha')">ترتيب أبجدي</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const svg=document.getElementById('hbarChart');
+  const tooltip=document.getElementById('hbar-tooltip');
+  let data=[
+    {name:'هندسة البرمجيات',val:450},
+    {name:'الذكاء الاصطناعي',val:380},
+    {name:'علوم البيانات',val:320},
+    {name:'الأمن السيبراني',val:290},
+    {name:'تطوير الويب',val:510},
+    {name:'تطبيقات الموبايل',val:260},
+    {name:'الحوسبة السحابية',val:340},
+  ];
+  const ml=130,mr=60,mt=15,mb=15,w=550,h=300;
+  const pw=w-ml-mr, ph=h-mt-mb;
+  const maxVal=550;
+  const colors=['#ff6b6b','#ffd93d','#6bcb77','#00d2ff','#7b2ff7','#ff6b9d','#fb923c'];
+
+  function draw(d){
+    svg.innerHTML='';
+    const bh=ph/d.length*0.7, gap=ph/d.length*0.3;
+    d.forEach((item,i)=>{
+      const y=mt+i*(bh+gap)+gap/2;
+      const bw=item.val/maxVal*pw;
+      svg.innerHTML+=`<rect x="${ml}" y="${y}" width="${bw}" height="${bh}" fill="${colors[i%colors.length]}" rx="4" class="hbar-rect" data-name="${item.name}" data-val="${item.val}" style="cursor:pointer" opacity="0.8"/>`;
+      svg.innerHTML+=`<text x="${ml-8}" y="${y+bh/2+4}" fill="#ccc" font-size="12" text-anchor="end" font-family="Segoe UI,sans-serif">${item.name}</text>`;
+      svg.innerHTML+=`<text x="${ml+bw+5}" y="${y+bh/2+4}" fill="#fff" font-size="11" font-weight="bold">${item.val}</text>`;
+    });
+
+    svg.querySelectorAll('.hbar-rect').forEach(r=>{
+      r.addEventListener('mouseenter',()=>{ r.setAttribute('opacity','1'); r.setAttribute('stroke','#fff'); r.setAttribute('stroke-width','2'); });
+      r.addEventListener('mouseleave',()=>{ r.setAttribute('opacity','0.8'); r.setAttribute('stroke','none'); });
+    });
+  }
+
+  window.sortHBar=function(mode){
+    if(mode==='desc') data.sort((a,b)=>b.val-a.val);
+    else if(mode==='asc') data.sort((a,b)=>a.val-b.val);
+    else data.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+    draw(data);
+  };
+  data.sort((a,b)=>b.val-a.val);
+  draw(data);
+})();
+</script>
+
+<h3>أنواع خاصة من مخططات الأعمدة:</h3>
+
+<div class="concept">
+  <div class="concept-title">👥 أعمدة مجمّعة (Grouped Bars)</div>
+  <p>مقارنة متغيرين عبر نفس الفئات. مثال: مبيعات 2023 و 2024 لكل قسم جنباً إلى جنب.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📚 أعمدة مكدّسة (Stacked Bars)</div>
+  <p>تُظهر التكوين (أجزاء من الكل). مثال: مصادر الطاقة لكل دولة. <span style="color:#ff9999;">عيب:</span> صعب مقارنة الشرائح الداخلية لأنها لا تبدأ من خط أساس مشترك.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📊 مقارنة: أعمدة مجمّعة vs مكدّسة</div>
+  <div class="controls">
+    <button onclick="drawBarType('grouped')">مجمّعة (Grouped)</button>
+    <button onclick="drawBarType('stacked')">مكدّسة (Stacked)</button>
+  </div>
+  <canvas id="groupedStacked" width="500" height="280"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('groupedStacked'), ctx=c.getContext('2d');
+  const cats=['الرياض','جدة','الدمام','مكة'];
+  const s1=[120,95,70,85]; // 2023
+  const s2=[140,110,90,80]; // 2024
+  const colors=['#7b2ff7','#00d2ff'];
+
+  window.drawBarType=function(mode){
+    ctx.clearRect(0,0,500,280);
+    ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,500,280);
+    const ml=50,mt=30,pw=400,ph=200;
+    const maxV=mode==='stacked'?260:160;
+
+    // Grid
+    for(let v=0;v<=maxV;v+=maxV/4){
+      const y=mt+ph-v/maxV*ph;
+      ctx.strokeStyle='#222'; ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke();
+      ctx.fillStyle='#888'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+      ctx.fillText(Math.round(v), ml-5, y+3);
+    }
+
+    const groupW=pw/cats.length;
+    cats.forEach((cat,i)=>{
+      const gx=ml+i*groupW;
+      if(mode==='grouped'){
+        const bw=groupW*0.35;
+        const h1=s1[i]/maxV*ph, h2=s2[i]/maxV*ph;
+        ctx.fillStyle=colors[0]; ctx.fillRect(gx+groupW*0.1, mt+ph-h1, bw, h1);
+        ctx.fillStyle=colors[1]; ctx.fillRect(gx+groupW*0.1+bw+2, mt+ph-h2, bw, h2);
+      } else {
+        const bw=groupW*0.5;
+        const h1=s1[i]/maxV*ph, h2=s2[i]/maxV*ph;
+        ctx.fillStyle=colors[0]; ctx.fillRect(gx+(groupW-bw)/2, mt+ph-h1, bw, h1);
+        ctx.fillStyle=colors[1]; ctx.fillRect(gx+(groupW-bw)/2, mt+ph-h1-h2, bw, h2);
+      }
+      ctx.fillStyle='#ccc'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(cat, gx+groupW/2, mt+ph+18);
+    });
+
+    // Legend
+    ctx.fillStyle=colors[0]; ctx.fillRect(160,10,12,12);
+    ctx.fillStyle='#ccc'; ctx.font='11px sans-serif'; ctx.textAlign='right';
+    ctx.fillText('2023', 155, 20);
+    ctx.fillStyle=colors[1]; ctx.fillRect(250,10,12,12);
+    ctx.fillText('2024', 245, 20);
+
+    ctx.fillStyle='#ffd700'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(mode==='grouped'?'أعمدة مجمّعة':'أعمدة مكدّسة', 250, ph+mt+35);
+  };
+  window.drawBarType('grouped');
+})();
+</script>
+
+<div class="warn">
+  <strong>🚫 تجنب الأعمدة ثلاثية الأبعاد (3D Bars)!</strong><br>
+  الأبعاد الثلاثية تشوه الإدراك وتجعل المقارنة أصعب. العمق الوهمي لا يضيف معلومة بل يشوش القارئ.
+</div>
+
+<!-- Histogram Section -->
+<h3>المدرج التكراري (Histogram):</h3>
+
+<div class="concept">
+  <div class="concept-title">📊 يعرض التوزيع التكراري لمتغير مستمر</div>
+  <p>يقسم نطاق البيانات إلى "صناديق" (bins) ويعد عدد القيم في كل صندوق. يُظهر شكل التوزيع: هل هو طبيعي؟ منحرف؟ ثنائي القمة؟</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📐 عرض الصندوق (Bin Width) حاسم!</div>
+  <ul>
+    <li><span style="color:#ff6b6b;">ضيق جداً:</span> صاخب (noisy)، يُظهر تفاصيل زائفة</li>
+    <li><span style="color:#ff6b6b;">واسع جداً:</span> يخفي الشكل الحقيقي (يطمس التفاصيل)</li>
+    <li><span style="color:#6bcb77;">مناسب:</span> يوازن بين التفاصيل والوضوح</li>
+  </ul>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📊 مثال تفاعلي: تأثير عرض الصندوق على المدرج التكراري</div>
+  <div class="slider-container">
+    <span>عدد الصناديق:</span>
+    <input type="range" id="binSlider" min="5" max="60" value="20" oninput="drawHistogram()">
+    <span id="binLabel">20</span>
+  </div>
+  <canvas id="histCanvas" width="550" height="280"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('histCanvas'), ctx=c.getContext('2d');
+  // Generate normal-ish data
+  const rawData=[];
+  for(let i=0;i<500;i++){
+    let u1=Math.random(), u2=Math.random();
+    let z=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+    rawData.push(z*15+65); // mean=65, std=15
+  }
+
+  window.drawHistogram=function(){
+    const bins=parseInt(document.getElementById('binSlider').value);
+    document.getElementById('binLabel').textContent=bins;
+    ctx.clearRect(0,0,550,280);
+    ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,550,280);
+    const ml=50,mt=30,pw=470,ph=210;
+    const mn=Math.min(...rawData), mx=Math.max(...rawData);
+    const bw2=(mx-mn)/bins;
+
+    // Count
+    const counts=new Array(bins).fill(0);
+    rawData.forEach(v=>{ const bi=Math.min(Math.floor((v-mn)/bw2), bins-1); counts[bi]++; });
+    const maxC=Math.max(...counts);
+
+    // Grid
+    ctx.strokeStyle='#222'; ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const y=mt+i*ph/4;
+      ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke();
+      ctx.fillStyle='#888'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+      ctx.fillText(Math.round(maxC*(4-i)/4), ml-5, y+3);
+    }
+
+    // Bars
+    const barW=pw/bins;
+    counts.forEach((cnt,i)=>{
+      const x=ml+i*barW;
+      const barH=cnt/maxC*ph;
+      const hue=200+cnt/maxC*60;
+      ctx.fillStyle=`hsl(${hue},80%,50%)`;
+      ctx.fillRect(x, mt+ph-barH, barW-1, barH);
+    });
+
+    // Density curve overlay
+    ctx.strokeStyle='#ff6b9d'; ctx.lineWidth=2; ctx.beginPath();
+    for(let x=0;x<=pw;x+=2){
+      const val=mn+x/pw*(mx-mn);
+      const density=Math.exp(-0.5*Math.pow((val-65)/15,2))/(15*Math.sqrt(2*Math.PI));
+      const y=mt+ph-density*rawData.length*bw2/maxC*ph;
+      x===0?ctx.moveTo(ml+x,y):ctx.lineTo(ml+x,y);
+    }
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle='#ffd700'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(`عدد الصناديق: ${bins} | عرض كل صندوق: ${bw2.toFixed(1)}`, 300, 18);
+    ctx.fillStyle='#888'; ctx.font='10px sans-serif';
+    for(let i=0;i<=5;i++){
+      const v=mn+i*(mx-mn)/5;
+      ctx.fillText(Math.round(v), ml+i*pw/5, mt+ph+18);
+    }
+    // KDE label
+    ctx.fillStyle='#ff6b9d'; ctx.fillText('← منحنى الكثافة (KDE)', 450, mt+30);
+  };
+  window.drawHistogram();
+})();
+</script>
+
+<div class="concept">
+  <div class="concept-title">🌊 مخطط الكثافة (KDE - Kernel Density Estimation)</div>
+  <p>بديل ناعم للمدرج التكراري. بدلاً من صناديق مستطيلة، يرسم منحنى سلس يُقدّر دالة الكثافة الاحتمالية. الخط الوردي في المثال أعلاه هو KDE.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📊 مدرجات تكرارية متداخلة (Overlapping Histograms)</div>
+  <p>لمقارنة توزيعين: ارسمهما فوق بعض مع شفافية (transparency) حتى ترى كليهما.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📊 مدرجات تكرارية منفصلة (Faceted Histograms)</div>
+  <p>بديل أوضح: ارسم كل مجموعة في لوحة منفصلة (panel) مع نفس المحاور. أسهل في المقارنة من التراكب.</p>
+</div>
+
+<div class="good">
+  <strong>✅ دائماً:</strong><br>
+  • عنون المحور X بالمتغير ووحدته<br>
+  • اعرض حجم العينة (n) على الرسم
+</div>
+
+</div>
+</div>
+
+<!-- ==================== القسم 5: Data Maps ==================== -->
+<div id="sec5">
+<h2>🗺️ القسم الخامس: خرائط البيانات (Data Maps)</h2>
+
+<div class="section">
+
+<div class="concept">
+  <div class="concept-title">🌍 خريطة الكوروبليث (Choropleth): ترميز المتغير بلون المنطقة الجغرافية</div>
+  <p>كل منطقة (دولة، محافظة، مقاطعة) تُلوَّن حسب قيمة المتغير. مثال: معدل البطالة حسب المحافظة، نتائج الانتخابات حسب الولاية، الناتج المحلي حسب الدولة.</p>
+</div>
+
+<h3>اعتبارات التصميم:</h3>
+
+<div class="concept">
+  <div class="concept-title">🎨 استخدم مقياس ألوان تسلسلي أو متباعد، وليس ألوان قوس قزح!</div>
+  <p>ألوان قوس قزح (rainbow palette) مشكلتها أنها لا تمثل ترتيباً طبيعياً - هل الأخضر "أكثر" من الأزرق؟ استخدم بدلاً منها:</p>
+  <ul>
+    <li><span class="highlight">تسلسلي (Sequential):</span> من فاتح لغامق للقيم من منخفض لمرتفع</li>
+    <li><span class="highlight">متباعد (Diverging):</span> لونان مختلفان مع وسط محايد (مثل أزرق-أبيض-أحمر للتغيير الإيجابي/السلبي)</li>
+  </ul>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🎨 مقارنة مقاييس الألوان</div>
+  <div class="grid-3">
+    <div class="mini-card">
+      <p style="color:#44ff44;">✅ تسلسلي</p>
+      <div style="display:flex; border-radius:4px; overflow:hidden;">
+        <div style="width:30px;height:25px;background:#edf8fb"></div>
+        <div style="width:30px;height:25px;background:#b2e2e2"></div>
+        <div style="width:30px;height:25px;background:#66c2a4"></div>
+        <div style="width:30px;height:25px;background:#238b45"></div>
+        <div style="width:30px;height:25px;background:#005824"></div>
+      </div>
+    </div>
+    <div class="mini-card">
+      <p style="color:#44ff44;">✅ متباعد</p>
+      <div style="display:flex; border-radius:4px; overflow:hidden;">
+        <div style="width:30px;height:25px;background:#d73027"></div>
+        <div style="width:30px;height:25px;background:#fc8d59"></div>
+        <div style="width:30px;height:25px;background:#ffffbf"></div>
+        <div style="width:30px;height:25px;background:#91cf60"></div>
+        <div style="width:30px;height:25px;background:#1a9850"></div>
+      </div>
+    </div>
+    <div class="mini-card">
+      <p style="color:#ff4444;">❌ قوس قزح</p>
+      <div style="display:flex; border-radius:4px; overflow:hidden;">
+        <div style="width:30px;height:25px;background:#ff0000"></div>
+        <div style="width:30px;height:25px;background:#ffff00"></div>
+        <div style="width:30px;height:25px;background:#00ff00"></div>
+        <div style="width:30px;height:25px;background:#00ffff"></div>
+        <div style="width:30px;height:25px;background:#0000ff"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📊 عند عرض أعداد: التطبيع حسب المساحة أو السكان ضروري!</div>
+  <p>مثال: عرض "عدد حالات كورونا" بدون تطبيع ← الدول الكبيرة سكانياً ستبدو دائماً الأسوأ. الصحيح: <span class="highlight">حالات لكل 100 ألف نسمة</span>.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🏷️ ضمّن مفتاح ألوان مع نقاط فصل محددة</div>
+  <p>بدون مفتاح، القارئ لا يستطيع تفسير الألوان. اعرض النطاقات بوضوح: 0-10، 10-20، 20-30...</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🗺️ مثال تفاعلي: خريطة كوروبليث مبسطة - معدل النمو الاقتصادي</div>
+  <div class="chart-container" style="position:relative;">
+    <div class="tooltip" id="map-tooltip"></div>
+    <svg id="simpleMap" width="550" height="350" viewBox="0 0 550 350"></svg>
+  </div>
+</div>
+
+<script>
+(function(){
+  const svg=document.getElementById('simpleMap');
+  const tooltip=document.getElementById('map-tooltip');
+  // Simplified abstract regions representing countries
+  const regions=[
+    {name:'السعودية', path:'M 180 80 L 280 60 L 320 120 L 300 180 L 220 200 L 160 150 Z', val:3.5},
+    {name:'مصر', path:'M 50 80 L 120 60 L 160 100 L 160 150 L 120 180 L 50 160 Z', val:4.2},
+    {name:'الإمارات', path:'M 320 130 L 380 110 L 400 150 L 380 180 L 320 170 Z', val:5.8},
+    {name:'العراق', path:'M 220 20 L 300 10 L 320 50 L 280 60 L 220 50 Z', val:1.2},
+    {name:'الأردن', path:'M 140 40 L 200 30 L 220 50 L 220 80 L 180 80 L 140 70 Z', val:2.0},
+    {name:'قطر', path:'M 400 120 L 430 110 L 440 140 L 420 160 L 400 150 Z', val:6.1},
+    {name:'المغرب', path:'M 50 200 L 130 190 L 150 230 L 130 270 L 50 260 Z', val:3.0},
+    {name:'تونس', path:'M 130 190 L 180 200 L 190 240 L 150 250 L 130 230 Z', val:1.8},
+    {name:'الكويت', path:'M 300 40 L 340 30 L 350 60 L 330 80 L 300 70 Z', val:2.5},
+    {name:'عمان', path:'M 380 180 L 440 170 L 460 220 L 430 260 L 380 240 Z', val:3.8},
+  ];
+
+  function getColor(v){
+    const t=Math.min(1, Math.max(0, (v-1)/(6-1)));
+    const r=Math.round(237-t*200);
+    const g=Math.round(248-t*100);
+    const b=Math.round(251-t*200);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  regions.forEach(reg=>{
+    svg.innerHTML+=`<path d="${reg.path}" fill="${getColor(reg.val)}" stroke="#1a1a35" stroke-width="2" class="map-region" data-name="${reg.name}" data-val="${reg.val}" style="cursor:pointer"/>`;
+  });
+
+  // Labels on regions
+  regions.forEach(reg=>{
+    const pts=reg.path.match(/\d+/g).map(Number);
+    let cx=0,cy=0,n=0;
+    for(let i=0;i<pts.length;i+=2){ cx+=pts[i]; cy+=pts[i+1]; n++; }
+    cx/=n; cy/=n;
+    svg.innerHTML+=`<text x="${cx}" y="${cy}" fill="#000" font-size="9" text-anchor="middle" pointer-events="none" font-weight="bold" font-family="Segoe UI,sans-serif">${reg.name}</text>`;
+    svg.innerHTML+=`<text x="${cx}" y="${cy+12}" fill="#333" font-size="8" text-anchor="middle" pointer-events="none">${reg.val}%</text>`;
+  });
+
+  // Legend
+  const ly=290;
+  svg.innerHTML+=`<text x="275" y="${ly}" fill="#ccc" font-size="11" text-anchor="middle">معدل النمو (%)</text>`;
+  for(let i=0;i<=5;i++){
+    const v=1+i;
+    svg.innerHTML+=`<rect x="${175+i*40}" y="${ly+8}" width="40" height="15" fill="${getColor(v)}"/>`;
+    svg.innerHTML+=`<text x="${195+i*40}" y="${ly+35}" fill="#888" font-size="9" text-anchor="middle">${v}%</text>`;
+  }
+
+  svg.querySelectorAll('.map-region').forEach(r=>{
+    r.addEventListener('mouseenter',()=>{
+      r.setAttribute('stroke','#ffd700'); r.setAttribute('stroke-width','3');
+      tooltip.style.display='block';
+      tooltip.innerHTML=`<b>${r.dataset.name}</b>: ${r.dataset.val}% نمو`;
+      tooltip.style.left='50%'; tooltip.style.top='10px';
+    });
+    r.addEventListener('mouseleave',()=>{
+      r.setAttribute('stroke','#1a1a35'); r.setAttribute('stroke-width','2');
+      tooltip.style.display='none';
+    });
+  });
+})();
+</script>
+
+<h3>مشاكل الخرائط القياسية وحلولها:</h3>
+
+<div class="concept">
+  <div class="concept-title">⚠️ المناطق الكبيرة قليلة السكان تهيمن بصرياً</div>
+  <p>مثال: روسيا تبدو ضخمة على الخريطة رغم أن عدد سكانها أقل بكثير من الهند. المناطق الريفية الواسعة تجذب الانتباه أكثر من المدن المكتظة الصغيرة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🔄 الحل: خريطة الكارتوغرام (Cartogram)</div>
+  <p>تُشوّه حجم المنطقة ليتناسب مع المتغير المراد تمثيله. مثال: حجم الدولة = عدد السكان بدلاً من المساحة الجغرافية.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🔵 خرائط النقاط الكثيفة (Dot Density Maps)</div>
+  <p>توضع نقاط عشوائياً داخل كل منطقة، كل نقطة = N ملاحظة. تحافظ على الشكل الجغرافي وتُظهر التوزيع الحقيقي.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🔲 خرائط الشبكة المربعة (Tile Grid Maps)</div>
+  <p>تُستبدل المناطق غير المنتظمة بمربعات متساوية الحجم ← كل منطقة لها نفس الوزن البصري. مفيدة عندما تريد مقارنة عادلة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🌐 الإسقاطات مهمة!</div>
+  <p><span class="highlight">إسقاط ميركاتور</span> يُضخّم المناطق القريبة من القطبين (جرينلاند تبدو بحجم أفريقيا!). لخرائط البيانات، استخدم إسقاطات متساوية المساحة مثل <span class="highlight">Albers</span>.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🔲 مثال: خريطة شبكة مربعة - كل منطقة بنفس الحجم</div>
+  <svg id="tileGrid" width="400" height="250" viewBox="0 0 400 250"></svg>
+</div>
+
+<script>
+(function(){
+  const svg=document.getElementById('tileGrid');
+  const tiles=[
+    {name:'العراق',r:0,c:2,val:13.5},{name:'الكويت',r:0,c:3,val:2.1},{name:'سوريا',r:0,c:1,val:50},
+    {name:'الأردن',r:1,c:1,val:18.3},{name:'السعودية',r:1,c:2,val:5.6},{name:'البحرين',r:1,c:3,val:4},
+    {name:'مصر',r:2,c:0,val:7.3},{name:'الإمارات',r:1,c:4,val:2.5},{name:'قطر',r:0,c:4,val:0.3},
+    {name:'عمان',r:2,c:4,val:3.1},{name:'اليمن',r:2,c:3,val:14.6},{name:'ليبيا',r:2,c:1,val:20},
+  ];
+  const ts=55, ml=30, mt=20, gap=4;
+
+  function getColor(v){
+    const t=Math.min(1,v/30);
+    return `hsl(${120-t*120}, 70%, ${60-t*30}%)`;
+  }
+
+  tiles.forEach(t2=>{
+    const x=ml+t2.c*(ts+gap), y=mt+t2.r*(ts+gap);
+    svg.innerHTML+=`<rect x="${x}" y="${y}" width="${ts}" height="${ts}" fill="${getColor(t2.val)}" rx="6" stroke="#0a0a1a" stroke-width="2"/>`;
+    svg.innerHTML+=`<text x="${x+ts/2}" y="${y+ts/2-4}" fill="#fff" font-size="9" text-anchor="middle" font-family="Segoe UI,sans-serif">${t2.name}</text>`;
+    svg.innerHTML+=`<text x="${x+ts/2}" y="${y+ts/2+10}" fill="rgba(255,255,255,0.8)" font-size="10" text-anchor="middle" font-weight="bold">${t2.val}%</text>`;
+  });
+
+  svg.innerHTML+=`<text x="200" y="210" fill="#ffd700" font-size="12" text-anchor="middle">معدل البطالة - كل مربع = دولة واحدة بنفس الحجم</text>`;
+  // Legend
+  svg.innerHTML+=`<text x="30" y="240" fill="#6bcb77" font-size="10">🟢 منخفض</text>`;
+  svg.innerHTML+=`<text x="180" y="240" fill="#ffd93d" font-size="10">🟡 متوسط</text>`;
+  svg.innerHTML+=`<text x="310" y="240" fill="#ff6b6b" font-size="10">🔴 مرتفع</text>`;
+})();
+</script>
+
+</div>
+</div>
+
+<!-- ==================== القسم 6: Additional Chart Types ==================== -->
+<div id="sec6">
+<h2>📦 القسم السادس: أنواع إضافية من المخططات</h2>
+
+<div class="section">
+
+<!-- Box Plot -->
+<h3>1. مخطط الصندوق وشارب (Box-and-Whisker Plot)</h3>
+
+<div class="concept">
+  <div class="concept-title">📦 الصندوق = المدى الربيعي (IQR): من المئين 25 إلى المئين 75</div>
+  <p>الصندوق يحتوي 50% من البيانات الوسطى. الخط في المنتصف = الوسيط (Median). هذا يعطيك فكرة سريعة عن مركز وانتشار البيانات.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📏 الشوارب تمتد إلى 1.5 × IQR</div>
+  <p>IQR = Q3 - Q1. الشارب العلوي يصل إلى أبعد نقطة ≤ Q3 + 1.5×IQR. أي نقطة أبعد من ذلك تُعتبر <span class="highlight">قيمة شاذة (outlier)</span> وتُعرض كنقطة منفردة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">📊 مثالي لمقارنة التوزيعات عبر مجموعات كثيرة في وقت واحد</div>
+  <p>بدلاً من 10 مدرجات تكرارية، 10 صناديق جنباً إلى جنب تعطي مقارنة سريعة.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📦 مثال تفاعلي: مقارنة رواتب الأقسام (مخطط صندوق)</div>
+  <div class="chart-container" style="position:relative;">
+    <div class="tooltip" id="box-tooltip"></div>
+    <canvas id="boxPlot" width="560" height="320"></canvas>
+  </div>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('boxPlot'), ctx=c.getContext('2d');
+
+  function genBoxData(median, iqr, skew){
+    const q1=median-iqr/2, q3=median+iqr/2;
+    const lo=q1-1.5*iqr+skew*5, hi=q3+1.5*iqr+skew*5;
+    const outliers=[];
+    if(Math.random()>0.5) outliers.push(hi+iqr*(0.5+Math.random()));
+    if(Math.random()>0.5) outliers.push(lo-iqr*(0.5+Math.random()));
+    return {q1,median,q3,lo:Math.max(lo,q1-1.4*iqr),hi:Math.min(hi,q3+1.4*iqr),outliers};
+  }
+
+  const groups=[
+    {name:'البرمجة', ...genBoxData(12000,4000,0)},
+    {name:'التسويق', ...genBoxData(8000,3000,0.5)},
+    {name:'التصميم', ...genBoxData(9500,3500,0)},
+    {name:'المبيعات', ...genBoxData(7000,5000,-0.3)},
+    {name:'البيانات', ...genBoxData(14000,5000,0)},
+  ];
+
+  const ml=70,mt=40,pw=460,ph=230;
+  const minV=0, maxV=22000;
+  ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,560,320);
+
+  // Grid
+  for(let v=0;v<=maxV;v+=5000){
+    const y=mt+ph-(v-minV)/(maxV-minV)*ph;
+    ctx.strokeStyle='#1a2a3a'; ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke();
+    ctx.fillStyle='#888'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+    ctx.fillText((v/1000)+'K', ml-8, y+3);
+  }
+
+  const gw=pw/groups.length;
+  const colors=['#7b2ff7','#00d2ff','#ff6b9d','#ffd93d','#6bcb77'];
+
+  groups.forEach((g,i)=>{
+    const cx=ml+i*gw+gw/2;
+    const bw=gw*0.45;
+
+    function yPos(v){ return mt+ph-(v-minV)/(maxV-minV)*ph; }
+
+    const yQ1=yPos(g.q1), yQ3=yPos(g.q3), yMed=yPos(g.median);
+    const yLo=yPos(g.lo), yHi=yPos(g.hi);
+
+    // Whiskers
+    ctx.strokeStyle=colors[i]; ctx.lineWidth=2;
+    ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(cx,yQ3); ctx.lineTo(cx,yHi); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,yQ1); ctx.lineTo(cx,yLo); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Whisker caps
+    ctx.beginPath(); ctx.moveTo(cx-bw/4,yHi); ctx.lineTo(cx+bw/4,yHi); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-bw/4,yLo); ctx.lineTo(cx+bw/4,yLo); ctx.stroke();
+
+    // Box
+    ctx.fillStyle=colors[i]+'33';
+    ctx.fillRect(cx-bw/2, yQ3, bw, yQ1-yQ3);
+    ctx.strokeStyle=colors[i]; ctx.lineWidth=2;
+    ctx.strokeRect(cx-bw/2, yQ3, bw, yQ1-yQ3);
+
+    // Median
+    ctx.strokeStyle='#fff'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(cx-bw/2,yMed); ctx.lineTo(cx+bw/2,yMed); ctx.stroke();
+
+    // Outliers
+    g.outliers.forEach(o=>{
+      if(o>minV && o<maxV){
+        ctx.beginPath(); ctx.arc(cx,yPos(o),4,0,Math.PI*2);
+        ctx.fillStyle=colors[i]; ctx.fill();
+        ctx.strokeStyle='#fff'; ctx.lineWidth=1; ctx.stroke();
+      }
+    });
+
+    // Label
+    ctx.fillStyle='#ccc'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(g.name, cx, mt+ph+20);
+  });
+
+  // Title
+  ctx.fillStyle='#ffd700'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('📦 مقارنة رواتب الأقسام (ريال/شهر)', 300, 25);
+
+  // Legend annotation
+  ctx.fillStyle='#aaa'; ctx.font='9px sans-serif'; ctx.textAlign='right';
+  ctx.fillText('الخط الأبيض = الوسيط | الصندوق = IQR | النقاط = قيم شاذة', 540, 310);
+})();
+</script>
+
+<!-- Violin Plot -->
+<h3>2. مخطط الكمان (Violin Plot)</h3>
+
+<div class="concept">
+  <div class="concept-title">🎻 يجمع بين مخطط الصندوق وكثافة KDE ← يُظهر شكل التوزيع الكامل</div>
+  <p>مخطط الصندوق يُظهر الإحصائيات الأساسية لكنه يُخفي شكل التوزيع (هل هو ثنائي القمة؟ منحرف؟). مخطط الكمان يضيف منحنى الكثافة على كلا الجانبين ← ترى الشكل الكامل.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🎻 مثال: مخطط كمان - مقارنة 3 مجموعات</div>
+  <canvas id="violinPlot" width="450" height="280"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('violinPlot'), ctx=c.getContext('2d');
+  ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,450,280);
+
+  const groups=[
+    {name:'المجموعة أ', color:'#7b2ff7', peaks:[{m:50,s:12,w:1}]},
+    {name:'المجموعة ب', color:'#00d2ff', peaks:[{m:35,s:8,w:0.6},{m:65,s:10,w:0.4}]}, // bimodal
+    {name:'المجموعة ج', color:'#ff6b9d', peaks:[{m:60,s:18,w:1}]},
+  ];
+
+  const ml=80,mt=30,pw=320,ph=210;
+  const gw=pw/groups.length;
+
+  // Y axis
+  for(let v=0;v<=100;v+=20){
+    const y=mt+ph-v/100*ph;
+    ctx.strokeStyle='#1a2a3a'; ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke();
+    ctx.fillStyle='#888'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(v, ml-8, y+3);
+  }
+
+  groups.forEach((g,gi)=>{
+    const cx=ml+gi*gw+gw/2;
+
+    // Compute density
+    function density(y){
+      let d=0;
+      g.peaks.forEach(p=>{
+        d+=p.w*Math.exp(-0.5*Math.pow((y-p.m)/p.s,2))/(p.s*Math.sqrt(2*Math.PI));
+      });
+      return d;
+    }
+
+    // Find max density for scaling
+    let maxD=0;
+    for(let y=0;y<=100;y++){maxD=Math.max(maxD,density(y));}
+    const halfW=gw*0.4;
+
+    // Draw violin shape
+    ctx.fillStyle=g.color+'33';
+    ctx.strokeStyle=g.color;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    // Right side
+    for(let y=0;y<=100;y+=1){
+      const py=mt+ph-y/100*ph;
+      const w=density(y)/maxD*halfW;
+      if(y===0) ctx.moveTo(cx+w,py);
+      else ctx.lineTo(cx+w,py);
+    }
+    // Left side (reverse)
+    for(let y=100;y>=0;y-=1){
+      const py=mt+ph-y/100*ph;
+      const w=density(y)/maxD*halfW;
+      ctx.lineTo(cx-w,py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Mini box inside
+    const median=g.peaks.reduce((s,p)=>s+p.m*p.w,0);
+    const yMed=mt+ph-median/100*ph;
+    ctx.fillStyle='#fff';
+    ctx.fillRect(cx-3, yMed-15, 6, 30);
+    ctx.fillStyle=g.color;
+    ctx.beginPath(); ctx.arc(cx,yMed,4,0,Math.PI*2); ctx.fill();
+
+    // Label
+    ctx.fillStyle='#ccc'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(g.name, cx, mt+ph+20);
+  });
+
+  ctx.fillStyle='#ffd700'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('🎻 المجموعة ب ثنائية القمة (bimodal) - الكمان يكشف ذلك!', 250, 18);
+})();
+</script>
+
+<!-- Pie Chart -->
+<h3>3. مخطط الفطيرة (Pie Chart)</h3>
+
+<div class="concept">
+  <div class="concept-title">🥧 مناسب فقط لـ 2-3 فئات حيث "الجزء من الكل" هو الرسالة الأساسية</div>
+  <p>مخطط الفطيرة يُظهر نسب الأجزاء من المجموع. لكنه فعال فقط مع عدد قليل جداً من الفئات.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">⚠️ البشر يحكمون على الزوايا بدقة أقل من الأطوال</div>
+  <p>هل هذه الشريحة 23% أم 27%؟ صعب التمييز بالعين. لذلك <span class="highlight">مخطط الأعمدة أفضل تقريباً دائماً</span>.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">🥧 vs 📊 مقارنة: أيهما أسهل في القراءة؟</div>
+  <div class="comparison">
+    <div style="text-align:center;">
+      <p style="color:#ffd93d;">فطيرة</p>
+      <canvas id="pieChart" width="220" height="220"></canvas>
+    </div>
+    <div style="text-align:center;">
+      <p style="color:#ffd93d;">أعمدة</p>
+      <canvas id="pieBar" width="220" height="220"></canvas>
+    </div>
+  </div>
+  <p style="color:#ff9999; text-align:center;">👈 لاحظ: في الفطيرة، هل تستطيع تحديد أيهما أكبر: C أم D؟ في الأعمدة الجواب فوري!</p>
+</div>
+
+<script>
+(function(){
+  const data=[{n:'A',v:35,c:'#7b2ff7'},{n:'B',v:28,c:'#00d2ff'},{n:'C',v:19,c:'#ff6b9d'},{n:'D',v:18,c:'#ffd93d'}];
+
+  // Pie
+  const pc=document.getElementById('pieChart'), pctx=pc.getContext('2d');
+  pctx.fillStyle='#0d1b2a'; pctx.fillRect(0,0,220,220);
+  let startAngle=-Math.PI/2;
+  const total=data.reduce((s,d)=>s+d.v,0);
+  data.forEach(d=>{
+    const sliceAngle=d.v/total*2*Math.PI;
+    pctx.beginPath(); pctx.moveTo(110,110);
+    pctx.arc(110,110,85,startAngle,startAngle+sliceAngle);
+    pctx.closePath();
+    pctx.fillStyle=d.c; pctx.fill();
+    pctx.strokeStyle='#0d1b2a'; pctx.lineWidth=2; pctx.stroke();
+    // Label
+    const midAngle=startAngle+sliceAngle/2;
+    const lx=110+Math.cos(midAngle)*55, ly=110+Math.sin(midAngle)*55;
+    pctx.fillStyle='#fff'; pctx.font='bold 12px sans-serif'; pctx.textAlign='center';
+    pctx.fillText(d.n+' '+d.v+'%', lx, ly+4);
+    startAngle+=sliceAngle;
+  });
+
+  // Bar equivalent
+  const bc=document.getElementById('pieBar'), bctx=bc.getContext('2d');
+  bctx.fillStyle='#0d1b2a'; bctx.fillRect(0,0,220,220);
+  const ml2=40, bw2=25, gap2=15;
+  data.forEach((d,i)=>{
+    const x=ml2+i*(bw2+gap2);
+    const barH=d.v/40*170;
+    const y=200-barH;
+    bctx.fillStyle=d.c; bctx.fillRect(x,y,bw2,barH);
+    bctx.fillStyle='#ccc'; bctx.font='11px sans-serif'; bctx.textAlign='center';
+    bctx.fillText(d.n, x+bw2/2, 215);
+    bctx.fillStyle='#fff'; bctx.font='bold 10px sans-serif';
+    bctx.fillText(d.v+'%', x+bw2/2, y-5);
+  });
+})();
+</script>
+
+<!-- Parallel Coordinates -->
+<h3>4. الإحداثيات المتوازية (Parallel Coordinates)</h3>
+
+<div class="concept">
+  <div class="concept-title">📊 كل متغير = محور عمودي، كل ملاحظة = خط يصل قيمها عبر المحاور</div>
+  <p>مثالي لعرض بيانات متعددة الأبعاد (4+ متغيرات) في مخطط واحد. الأنماط تظهر كمجموعات من الخطوط المتوازية أو المتقاطعة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">🔍 مفيد لكشف المجموعات (Clusters) والأنماط في بيانات عالية الأبعاد</div>
+  <p>خطوط متشابهة الحركة = ملاحظات متشابهة. تقاطعات كثيرة = علاقة عكسية بين المتغيرين.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📊 مثال: إحداثيات متوازية - مقارنة سيارات بـ 5 متغيرات</div>
+  <canvas id="parallelCoord" width="560" height="280"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('parallelCoord'), ctx=c.getContext('2d');
+  ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,560,280);
+  const vars=['السعر','القوة','الاقتصاد','السرعة','الأمان'];
+  const ml=50,mr=50,mt=50,mb=40;
+  const pw=560-ml-mr, ph=280-mt-mb;
+  const n=vars.length;
+
+  // Axes
+  vars.forEach((v,i)=>{
+    const x=ml+i*pw/(n-1);
+    ctx.strokeStyle='#444'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,mt); ctx.lineTo(x,mt+ph); ctx.stroke();
+    ctx.fillStyle='#00d2ff'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(v, x, mt-10);
+    ctx.fillStyle='#666'; ctx.font='9px sans-serif';
+    ctx.fillText('عالي', x, mt-1);
+    ctx.fillText('منخفض', x, mt+ph+12);
+  });
+
+  // Data (normalized 0-1)
+  const cars=[
+    {name:'سيارة اقتصادية', vals:[0.2,0.3,0.9,0.3,0.7], color:'#6bcb77'},
+    {name:'سيارة رياضية', vals:[0.9,0.95,0.2,0.95,0.5], color:'#ff6b6b'},
+    {name:'سيارة عائلية', vals:[0.5,0.5,0.6,0.4,0.9], color:'#00d2ff'},
+    {name:'سيارة فاخرة', vals:[0.95,0.7,0.4,0.7,0.85], color:'#ffd93d'},
+    {name:'سيارة كهربائية', vals:[0.7,0.6,0.95,0.6,0.8], color:'#c084fc'},
+  ];
+
+  cars.forEach(car=>{
+    ctx.strokeStyle=car.color; ctx.lineWidth=2; ctx.globalAlpha=0.7;
+    ctx.beginPath();
+    car.vals.forEach((v,i)=>{
+      const x=ml+i*pw/(n-1);
+      const y=mt+ph-v*ph;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    ctx.globalAlpha=1;
+
+    // Dots
+    car.vals.forEach((v,i)=>{
+      const x=ml+i*pw/(n-1);
+      const y=mt+ph-v*ph;
+      ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2);
+      ctx.fillStyle=car.color; ctx.fill();
+    });
+  });
+
+  // Legend
+  let ly=265;
+  ctx.font='10px sans-serif';
+  cars.forEach((car,i)=>{
+    const lx=30+i*110;
+    ctx.fillStyle=car.color; ctx.fillRect(lx,ly,10,10);
+    ctx.fillStyle='#ccc'; ctx.textAlign='right';
+    ctx.fillText(car.name, lx-3, ly+9);
+  });
+})();
+</script>
+
+<!-- Small Multiples -->
+<h3>5. المخططات المتعددة الصغيرة (Small Multiples / Facets / Trellis)</h3>
+
+<div class="concept">
+  <div class="concept-title">📊 تكرار نفس نوع المخطط عبر مجموعات فرعية جنباً إلى جنب</div>
+  <p>بدلاً من تراكب كل شيء في مخطط واحد مزدحم، كرر المخطط لكل فئة فرعية. كل لوحة صغيرة تعرض مجموعة واحدة بنفس المحاور ← المقارنة سهلة وواضحة.</p>
+</div>
+
+<div class="concept">
+  <div class="concept-title">✅ تمكّن المقارنة مع الحفاظ على مقياس ثابت</div>
+  <p>المفتاح: نفس المحاور ونفس المقياس في كل لوحة ← أي اختلاف بصري يعكس اختلاف فعلي في البيانات.</p>
+</div>
+
+<div class="example-box">
+  <div class="example-label">📊 مثال: Small Multiples - اتجاه المبيعات في 4 مناطق</div>
+  <canvas id="smallMultiples" width="560" height="280"></canvas>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('smallMultiples'), ctx=c.getContext('2d');
+  ctx.fillStyle='#0d1b2a'; ctx.fillRect(0,0,560,280);
+
+  const regions=[
+    {name:'الشمال', data:[20,25,30,28,35,42,40,45]},
+    {name:'الجنوب', data:[15,18,20,22,19,25,30,35]},
+    {name:'الشرق', data:[30,28,32,35,38,36,40,45]},
+    {name:'الغرب', data:[25,30,35,40,38,42,48,55]},
+  ];
+  const colors=['#7b2ff7','#00d2ff','#ff6b9d','#6bcb77'];
+  const pw2=130, ph2=100, gap3=10, ml3=25, mt3=30;
+  const maxV=60;
+
+  regions.forEach((reg,ri)=>{
+    const col=ri%2, row=Math.floor(ri/2);
+    const ox=ml3+col*(pw2+gap3+40), oy=mt3+row*(ph2+gap3+30);
+
+    // Background
+    ctx.fillStyle='#111128';
+    ctx.fillRect(ox,oy,pw2,ph2);
+    ctx.strokeStyle='#333'; ctx.strokeRect(ox,oy,pw2,ph2);
+
+    // Title
+    ctx.fillStyle=colors[ri]; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(reg.name, ox+pw2/2, oy-5);
+
+    // Grid
+    ctx.strokeStyle='#1a1a35'; ctx.lineWidth=0.5;
+    for(let i=0;i<=3;i++){
+      const y=oy+i*ph2/3;
+      ctx.beginPath(); ctx.moveTo(ox,y); ctx.lineTo(ox+pw2,y); ctx.stroke();
+    }
+
+    // Line
+    ctx.strokeStyle=colors[ri]; ctx.lineWidth=2; ctx.beginPath();
+    reg.data.forEach((v,i)=>{
+      const x=ox+i/(reg.data.length-1)*pw2;
+      const y=oy+ph2-v/maxV*ph2;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+
+    // Area fill
+    ctx.globalAlpha=0.1; ctx.fillStyle=colors[ri]; ctx.beginPath();
+    reg.data.forEach((v,i)=>{
+      const x=ox+i/(reg.data.length-1)*pw2;
+      const y=oy+ph2-v/maxV*ph2;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.lineTo(ox+pw2,oy+ph2); ctx.lineTo(ox,oy+ph2); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha=1;
+
+    // Dots
+    reg.data.forEach((v,i)=>{
+      const x=ox+i/(reg.data.length-1)*pw2;
+      const y=oy+ph2-v/maxV*ph2;
+      ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2);
+      ctx.fillStyle=colors[ri]; ctx.fill();
+    });
+  });
+})();
+</script>
+
+</div>
+</div>
+
+<!-- ==================== Summary Table ==================== -->
+<h2>📋 ملخص شامل: متى تستخدم كل مخطط؟</h2>
+
+<div class="section">
+<table>
+  <tbody><tr>
+    <th>المخطط</th>
+    <th>متى تستخدمه</th>
+    <th>المتغيرات</th>
+    <th>مثال</th>
+  </tr>
+  <tr>
+    <td>📍 نقاط (Dot Plot)</td>
+    <td>مقارنة قيم فردية عبر فئات</td>
+    <td>1 فئوي + 1 كمي</td>
+    <td>ترتيب الدول حسب مؤشر</td>
+  </tr>
+  <tr>
+    <td>📈 خطي (Line Plot)</td>
+    <td>اتجاه عبر الزمن</td>
+    <td>1 مستمر مرتب + 1 كمي</td>
+    <td>أسعار الأسهم</td>
+  </tr>
+  <tr>
+    <td>🔵 انتشار (Scatter)</td>
+    <td>علاقة بين متغيرين كميين</td>
+    <td>2 كمي</td>
+    <td>الدخل vs التعليم</td>
+  </tr>
+  <tr>
+    <td>🫧 فقاعات (Bubble)</td>
+    <td>3 متغيرات كمية</td>
+    <td>3 كمي</td>
+    <td>Gapminder</td>
+  </tr>
+  <tr>
+    <td>🔥 حرارية (Heatmap)</td>
+    <td>مصفوفة قيم</td>
+    <td>2 فئوي + 1 كمي</td>
+    <td>مصفوفة ارتباط</td>
+  </tr>
+  <tr>
+    <td>📊 أعمدة (Bar)</td>
+    <td>مقارنة كميات عبر فئات</td>
+    <td>1 فئوي + 1 كمي</td>
+    <td>مبيعات الأقسام</td>
+  </tr>
+  <tr>
+    <td>📈 تكراري (Histogram)</td>
+    <td>توزيع متغير مستمر</td>
+    <td>1 كمي</td>
+    <td>توزيع الأعمار</td>
+  </tr>
+  <tr>
+    <td>🗺️ كوروبليث</td>
+    <td>بيانات جغرافية</td>
+    <td>1 جغرافي + 1 كمي</td>
+    <td>البطالة حسب المنطقة</td>
+  </tr>
+  <tr>
+    <td>📦 صندوق (Box)</td>
+    <td>مقارنة توزيعات عبر مجموعات</td>
+    <td>1 فئوي + 1 كمي</td>
+    <td>رواتب الأقسام</td>
+  </tr>
+  <tr>
+    <td>🎻 كمان (Violin)</td>
+    <td>شكل التوزيع الكامل</td>
+    <td>1 فئوي + 1 كمي</td>
+    <td>أداء المجموعات</td>
+  </tr>
+  <tr>
+    <td>🥧 فطيرة (Pie)</td>
+    <td>جزء من الكل (2-3 فئات فقط)</td>
+    <td>1 فئوي</td>
+    <td>حصة السوق</td>
+  </tr>
+  <tr>
+    <td>📊 متوازية</td>
+    <td>بيانات عالية الأبعاد</td>
+    <td>4+ كمي</td>
+    <td>مقارنة منتجات</td>
+  </tr>
+  <tr>
+    <td>📊 متعددة صغيرة</td>
+    <td>مقارنة أنماط عبر فئات</td>
+    <td>أي نوع + 1 فئوي للتقسيم</td>
+    <td>اتجاه لكل منطقة</td>
+  </tr>
+</tbody></table>
+</div>
+
+<!-- Key Takeaways -->
+<h2>🎯 القواعد الذهبية لتصور البيانات</h2>
+
+<div class="section">
+<div class="grid-3">
+  <div class="mini-card" style="border-top:3px solid #ff6b6b;">
+    <p class="emoji">🎯</p>
+    <p><strong>اختر المخطط المناسب</strong></p>
+    <p style="font-size:0.85em;">نوع البيانات يحدد نوع المخطط</p>
+  </div>
+  <div class="mini-card" style="border-top:3px solid #ffd93d;">
+    <p class="emoji">📏</p>
+    <p><strong>ابدأ من الصفر</strong></p>
+    <p style="font-size:0.85em;">في مخططات الأعمدة دائماً</p>
+  </div>
+  <div class="mini-card" style="border-top:3px solid #6bcb77;">
+    <p class="emoji">🏷️</p>
+    <p><strong>عنون كل شيء</strong></p>
+    <p style="font-size:0.85em;">المحاور، المفتاح، حجم العينة</p>
+  </div>
+  <div class="mini-card" style="border-top:3px solid #00d2ff;">
+    <p class="emoji">🎨</p>
+    <p><strong>اختر ألوان مناسبة</strong></p>
+    <p style="font-size:0.85em;">لا قوس قزح! تسلسلي أو متباعد</p>
+  </div>
+  <div class="mini-card" style="border-top:3px solid #7b2ff7;">
+    <p class="emoji">🚫</p>
+    <p><strong>تجنب 3D</strong></p>
+    <p style="font-size:0.85em;">يشوه الإدراك بدون فائدة</p>
+  </div>
+  <div class="mini-card" style="border-top:3px solid #ff6b9d;">
+    <p class="emoji">📊</p>
+    <p><strong>التطبيع مهم</strong></p>
+    <p style="font-size:0.85em;">في الخرائط: لكل 100K نسمة</p>
+  </div>
+</div>
+</div>
+
+<div style="text-align:center; padding:40px; color:#555;">
+  <p>📚 تم إعداد هذا الشرح التفاعلي لمحاضرة L5: Visualizing Data</p>
+  <p>كل الأمثلة تفاعلية - جرّب الأزرار والمنزلقات!</p>
+</div>
+
+
+</body></html>
